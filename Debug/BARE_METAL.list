@@ -7,23 +7,23 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
   1 .text         000034e0  080001a0  080001a0  000011a0  2**4
                   CONTENTS, ALLOC, LOAD, READONLY, CODE
-  2 .rodata       000001e4  08003680  08003680  00004680  2**2
+  2 .rodata       000001f0  08003680  08003680  00004680  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  3 .ARM.extab    00000000  08003864  08003864  00005060  2**0
+  3 .ARM.extab    00000000  08003870  08003870  00005060  2**0
                   CONTENTS, READONLY
-  4 .ARM          00000008  08003864  08003864  00004864  2**2
+  4 .ARM          00000008  08003870  08003870  00004870  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  5 .preinit_array 00000000  0800386c  0800386c  00005060  2**0
+  5 .preinit_array 00000000  08003878  08003878  00005060  2**0
                   CONTENTS, ALLOC, LOAD, DATA
-  6 .init_array   00000004  0800386c  0800386c  0000486c  2**2
+  6 .init_array   00000004  08003878  08003878  00004878  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  7 .fini_array   00000004  08003870  08003870  00004870  2**2
+  7 .fini_array   00000004  0800387c  0800387c  0000487c  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  8 .data         00000060  20000000  08003874  00005000  2**2
+  8 .data         00000060  20000000  08003880  00005000  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  9 .bss          00000278  20000060  080038d4  00005060  2**2
+  9 .bss          00000278  20000060  080038e0  00005060  2**2
                   ALLOC
- 10 ._user_heap_stack 00000600  200002d8  080038d4  000052d8  2**0
+ 10 ._user_heap_stack 00000600  200002d8  080038e0  000052d8  2**0
                   ALLOC
  11 .ARM.attributes 00000030  00000000  00000000  00005060  2**0
                   CONTENTS, READONLY
@@ -610,7 +610,7 @@ int main(void)
   UART_Print("\r\n========================================================\r\n");
  8000696:	483f      	ldr	r0, [pc, #252]	@ (8000794 <main+0x118>)
  8000698:	f7ff ff90 	bl	80005bc <UART_Print>
-  UART_Print(" TCE PHASE 4 DAY 2 - MILESTONE 1: BARE-METAL BASELINE \r\n");
+  UART_Print(" TCE PHASE 4 DAY 2 - MILESTONE 2 chaitra m s: BARE-METAL BASELINE \r\n");
  800069c:	483e      	ldr	r0, [pc, #248]	@ (8000798 <main+0x11c>)
  800069e:	f7ff ff8d 	bl	80005bc <UART_Print>
   UART_Print(" Turn Pot (PA0) > 70% to observe HAL_Delay() Freeze Bug \r\n");
@@ -775,20 +775,20 @@ int main(void)
  8000792:	e78c      	b.n	80006ae <main+0x32>
  8000794:	08003680 	.word	0x08003680
  8000798:	080036c0 	.word	0x080036c0
- 800079c:	080036fc 	.word	0x080036fc
- 80007a0:	08003738 	.word	0x08003738
+ 800079c:	08003708 	.word	0x08003708
+ 80007a0:	08003744 	.word	0x08003744
  80007a4:	40020800 	.word	0x40020800
  80007a8:	20000000 	.word	0x20000000
  80007ac:	20000114 	.word	0x20000114
- 80007b0:	08003778 	.word	0x08003778
- 80007b4:	08003790 	.word	0x08003790
+ 80007b0:	08003784 	.word	0x08003784
+ 80007b4:	0800379c 	.word	0x0800379c
  80007b8:	2000010c 	.word	0x2000010c
  80007bc:	40020000 	.word	0x40020000
  80007c0:	20000110 	.word	0x20000110
  80007c4:	00100101 	.word	0x00100101
- 80007c8:	080037a8 	.word	0x080037a8
+ 80007c8:	080037b4 	.word	0x080037b4
  80007cc:	20000118 	.word	0x20000118
- 80007d0:	080037d8 	.word	0x080037d8
+ 80007d0:	080037e4 	.word	0x080037e4
 
 080007d4 <SystemClock_Config>:
 /**
@@ -1897,7 +1897,7 @@ LoopFillZerobss:
   ldr r1, =_edata
  8000d48:	20000060 	.word	0x20000060
   ldr r2, =_sidata
- 8000d4c:	08003874 	.word	0x08003874
+ 8000d4c:	08003880 	.word	0x08003880
   ldr r2, =_sbss
  8000d50:	20000060 	.word	0x20000060
   ldr r4, =_ebss
@@ -5689,7 +5689,7 @@ HAL_StatusTypeDef HAL_RCC_ClockConfig(const RCC_ClkInitTypeDef  *RCC_ClkInitStru
  800225e:	bf00      	nop
  8002260:	40023c00 	.word	0x40023c00
  8002264:	40023800 	.word	0x40023800
- 8002268:	08003818 	.word	0x08003818
+ 8002268:	08003824 	.word	0x08003824
  800226c:	20000004 	.word	0x20000004
  8002270:	20000008 	.word	0x20000008
 
@@ -5993,7 +5993,7 @@ uint32_t HAL_RCC_GetPCLK1Freq(void)
  80024b4:	4618      	mov	r0, r3
  80024b6:	bd80      	pop	{r7, pc}
  80024b8:	40023800 	.word	0x40023800
- 80024bc:	08003828 	.word	0x08003828
+ 80024bc:	08003834 	.word	0x08003834
 
 080024c0 <HAL_RCC_GetPCLK2Freq>:
   * @note   Each time PCLK2 changes, this function must be called to update the
@@ -6019,7 +6019,7 @@ uint32_t HAL_RCC_GetPCLK2Freq(void)
  80024dc:	4618      	mov	r0, r3
  80024de:	bd80      	pop	{r7, pc}
  80024e0:	40023800 	.word	0x40023800
- 80024e4:	08003828 	.word	0x08003828
+ 80024e4:	08003834 	.word	0x08003834
 
 080024e8 <HAL_UART_Init>:
   * @param  huart  Pointer to a UART_HandleTypeDef structure that contains
@@ -7194,10 +7194,10 @@ static void UART_SetConfig(UART_HandleTypeDef *huart)
  8002dba:	4798      	blx	r3
  8002dbc:	3601      	adds	r6, #1
  8002dbe:	e7f2      	b.n	8002da6 <__libc_init_array+0x1e>
- 8002dc0:	0800386c 	.word	0x0800386c
- 8002dc4:	0800386c 	.word	0x0800386c
- 8002dc8:	0800386c 	.word	0x0800386c
- 8002dcc:	08003870 	.word	0x08003870
+ 8002dc0:	08003878 	.word	0x08003878
+ 8002dc4:	08003878 	.word	0x08003878
+ 8002dc8:	08003878 	.word	0x08003878
+ 8002dcc:	0800387c 	.word	0x0800387c
 
 08002dd0 <__retarget_lock_acquire_recursive>:
  8002dd0:	4770      	bx	lr
@@ -7703,11 +7703,11 @@ static void UART_SetConfig(UART_HandleTypeDef *huart)
  8003258:	4638      	mov	r0, r7
  800325a:	f000 f879 	bl	8003350 <_printf_i>
  800325e:	e7ed      	b.n	800323c <_svfiprintf_r+0x1c0>
- 8003260:	08003830 	.word	0x08003830
- 8003264:	0800383a 	.word	0x0800383a
+ 8003260:	0800383c 	.word	0x0800383c
+ 8003264:	08003846 	.word	0x08003846
  8003268:	00000000 	.word	0x00000000
  800326c:	08002fc5 	.word	0x08002fc5
- 8003270:	08003836 	.word	0x08003836
+ 8003270:	08003842 	.word	0x08003842
 
 08003274 <_printf_common>:
  8003274:	e92d 47f0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, lr}
@@ -8036,8 +8036,8 @@ static void UART_SetConfig(UART_HandleTypeDef *huart)
  800357c:	2500      	movs	r5, #0
  800357e:	f104 0619 	add.w	r6, r4, #25
  8003582:	e7f5      	b.n	8003570 <_printf_i+0x220>
- 8003584:	08003841 	.word	0x08003841
- 8003588:	08003852 	.word	0x08003852
+ 8003584:	0800384d 	.word	0x0800384d
+ 8003588:	0800385e 	.word	0x0800385e
 
 0800358c <memmove>:
  800358c:	4288      	cmp	r0, r1

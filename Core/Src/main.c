@@ -146,7 +146,7 @@ int main(void)
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
   UART_Print("\r\n========================================================\r\n");
-  UART_Print(" TCE PHASE 4 DAY 2 - MILESTONE 1: BARE-METAL BASELINE \r\n");
+  UART_Print(" TCE PHASE 4 DAY 2 - MILESTONE 2 chaitra m s: BARE-METAL BASELINE \r\n");
   UART_Print(" Turn Pot (PA0) > 70% to observe HAL_Delay() Freeze Bug \r\n");
   UART_Print("========================================================\r\n\r\n");
   /* USER CODE END 2 */
