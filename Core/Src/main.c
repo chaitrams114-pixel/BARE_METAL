@@ -23,6 +23,7 @@
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
 #include <string.h>
+#include "cmsis_os.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,6 +52,29 @@ static uint32_t last_log_tick = 0;
 static uint8_t alarm_muted = 0;
 static uint8_t prev_btn = GPIO_PIN_SET;
 static char uart_buf[110];
+static volatile uint32_t g_pot_pct = 0;
+
+static osThreadId_t heartbeatHandle;
+static osThreadId_t sensorHandle;
+static osThreadId_t alarmHandle;
+
+static const osThreadAttr_t heartbeat_attr = {
+    .name = "Heartbeat",
+    .stack_size = 256 * 4,
+    .priority = (osPriority_t)osPriorityLow
+};
+
+static const osThreadAttr_t sensor_attr = {
+    .name = "SensorMon",
+    .stack_size = 512 * 4,
+    .priority = (osPriority_t)osPriorityNormal
+};
+
+static const osThreadAttr_t alarm_attr = {
+    .name = "Alarm",
+    .stack_size = 512 * 4,
+    .priority = (osPriority_t)osPriorityAboveNormal
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -59,13 +83,99 @@ static void MX_GPIO_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_ADC1_Init(void);
 /* USER CODE BEGIN PFP */
+void HeartbeatTask(void *argument);
 
+void SensorMonitorTask(void *argument);
+
+void AlarmTask(void *argument);
+
+void App_RTOS_Init(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
-
 /* USER CODE BEGIN 0 */
+static void UART_Print_Raw(const char *s)
+{
+    HAL_UART_Transmit(&huart2, (uint8_t *)s,
+                      (uint16_t)strlen(s), HAL_MAX_DELAY);
+}
 
+static uint16_t Read_Pot_Raw(void)
+{
+    HAL_ADC_Start(&hadc1);
+
+    HAL_ADC_PollForConversion(&hadc1, 10);
+
+    uint16_t val = (uint16_t)HAL_ADC_GetValue(&hadc1);
+
+    HAL_ADC_Stop(&hadc1);
+
+    return val;
+}
+
+void HeartbeatTask(void *argument)
+{
+    for (;;)
+    {
+        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_1);
+
+        // LED1 blinks smoothly
+        osDelay(200);
+    }
+}
+
+void SensorMonitorTask(void *argument)
+{
+    char buf[96];
+
+    for (;;)
+    {
+        uint16_t raw = Read_Pot_Raw();
+
+        g_pot_pct = ((uint32_t)raw * 100u) / 4095u;
+
+        snprintf(buf, sizeof(buf),
+                 "[SENSOR t=%lu ms] Pot: %lu%%\r\n",
+                 (unsigned long)osKernelGetTickCount(),
+                 (unsigned long)g_pot_pct);
+
+        UART_Print_Raw(buf);
+
+        osDelay(250);
+    }
+}
+
+void AlarmTask(void *argument)
+{
+    for (;;)
+    {
+        if (g_pot_pct > 70u)
+        {
+            UART_Print_Raw(
+                "[ALARM] Siren Active: BEEP-BEEP-BEEP!\r\n"
+            );
+
+            for (int i = 0; i < 3; i++)
+            {
+                HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_SET);
+                HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_SET);
+
+                osDelay(250);
+
+                // Yields CPU to SensorTask and HeartbeatTask
+
+                HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET);
+                HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0, GPIO_PIN_RESET);
+
+                osDelay(250);
+            }
+        }
+        else
+        {
+            osDelay(100);
+        }
+    }
+}
 /* UART Print Function */
 static void UART_Print(const char *s)
 {
@@ -110,7 +220,26 @@ static void Run_Blocking_Alarm(void)
         HAL_Delay(250);
     }
 }
+void App_RTOS_Init(void)
+{
+    heartbeatHandle = osThreadNew(
+        HeartbeatTask,
+        NULL,
+        &heartbeat_attr
+    );
 
+    sensorHandle = osThreadNew(
+        SensorMonitorTask,
+        NULL,
+        &sensor_attr
+    );
+
+    alarmHandle = osThreadNew(
+        AlarmTask,
+        NULL,
+        &alarm_attr
+    );
+}
 /* USER CODE END 0 */
 
 /**
@@ -145,11 +274,13 @@ int main(void)
   MX_USART2_UART_Init();
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
-  UART_Print("\r\n========================================================\r\n");
-  UART_Print(" TCE PHASE 4 DAY 2 - MILESTONE 2 chaitra m s: BARE-METAL BASELINE \r\n");
-  UART_Print(" Turn Pot (PA0) > 70% to observe HAL_Delay() Freeze Bug \r\n");
-  UART_Print("========================================================\r\n\r\n");
+  UART_Print_Raw("\r\n========================================================\r\n");
+
+  UART_Print_Raw(" TCE PHASE 4 DAY 2 - MILESTONE 2: FREERTOS MULTITASKING \r\n");
+
+  UART_Print_Raw("========================================================\r\n\r\n");
   /* USER CODE END 2 */
+
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
 
@@ -208,7 +339,7 @@ int main(void)
 
 
 
-	  /* USER CODE END WHILE */
+    /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
@@ -368,7 +499,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOC, GPIO_PIN_0|GPIO_PIN_1, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_1|GPIO_PIN_4|LD2_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, LED1_Pin|BUZZER_Pin|LD2_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin : PC13 */
   GPIO_InitStruct.Pin = GPIO_PIN_13;
@@ -383,8 +514,8 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PA1 PA4 LD2_Pin */
-  GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_4|LD2_Pin;
+  /*Configure GPIO pins : LED1_Pin BUZZER_Pin LD2_Pin */
+  GPIO_InitStruct.Pin = LED1_Pin|BUZZER_Pin|LD2_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
